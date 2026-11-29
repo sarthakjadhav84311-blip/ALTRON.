@@ -1,0 +1,27 @@
+name: Build Altron
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o altron-project.zip
+          if ! ls *.ppn; then echo "altron .ppn file missing"; exit 1; fi
+          mkdir -p app/src/main/assets
+          cp "$(ls *.ppn | head -n 1)" app/src/main/assets/altron.ppn
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Altron-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
